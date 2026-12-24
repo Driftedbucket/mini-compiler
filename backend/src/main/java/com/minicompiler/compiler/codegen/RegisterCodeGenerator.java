@@ -12,7 +12,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Keeps values in registers and only uses memory when all eight are full.
+ * Keeps values in registers. Memory is only for numbers too big for an instruction, and for when all
+ * eight registers are full.
  * When one has to go, it evicts the value whose next use is furthest away (Belady's rule).
  * The compiler can see every future use because the code has no branches.
  */
