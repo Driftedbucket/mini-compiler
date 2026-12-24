@@ -42,7 +42,7 @@ public class Icr {
 
             int splitAt=-1;
             for(int i=0; i<expression.length(); i++){
-                if(expression.charAt(i)=='*'||expression.charAt(i)=='/'){
+                if(expression.charAt(i)=='+'||expression.charAt(i)=='-'){
                     splitAt=i;
                 }
             }
@@ -55,7 +55,8 @@ public class Icr {
             char operator = expression.charAt(splitAt);
             String rightExpr = expression.substring(splitAt+1).trim();
 
-            String leftResult = parseTerm(leftExpr, icrlines);
+            //left side may hold more + or - (A-B-C), so it goes back through parseExpression
+            String leftResult = parseExpression(leftExpr, icrlines);
             String rightResult = parseTerm(rightExpr, icrlines);
 
             String temp = newTempVariable();
