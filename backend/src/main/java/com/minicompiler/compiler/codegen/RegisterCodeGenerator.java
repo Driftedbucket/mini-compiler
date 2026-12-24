@@ -41,33 +41,36 @@ public final class RegisterCodeGenerator implements CodeGenerator {
                     assembler.emit(MachineInstruction.of(Opcode.IN, target));
                 }
                 case Instruction.Copy copy -> {
-                    int source = bring(copy.source(), i, NONE);
+                    int source = bring(copy.source(), i);
                     int target = define(copy.target(), i);
                     assembler.emit(MachineInstruction.arithmetic(Opcode.MOVE, target, source, 0));
                 }
                 case Instruction.Binary binary -> {
-                    int left = bring(binary.left(), i, NONE);
-                    int right = bring(binary.right(), i, left);
+                    int left = bring(binary.left(), i);
+                    int right = bring(binary.right(), i);
                     int target = define(binary.target(), i);
                     assembler.emit(MachineInstruction.arithmetic(
                             Assembler.opcodeFor(binary.operator()), target, left, right));
                 }
                 case Instruction.Write write ->
-                        assembler.emit(MachineInstruction.of(Opcode.OUT, bring(write.source(), i, NONE)));
+                        assembler.emit(MachineInstruction.of(Opcode.OUT, bring(write.source(), i)));
             }
             forgetUnneeded(i + 1);
         }
         return assembler.finish();
     }
 
-    /** Makes sure a value is in a register, without disturbing the pinned one. */
-    private int bring(Operand operand, int at, int pinned) {
+    /**
+     * Makes sure a value is in a register. This cannot evict the other operand of the same instruction,
+     * because that one's next use is right now, which is never the furthest.
+     */
+    private int bring(Operand operand, int at) {
         for (int r = 0; r < registers.length; r++) {
             if (operand.equals(registers[r])) {
                 return r;
             }
         }
-        int register = freeRegister(at, pinned);
+        int register = freeRegister(at);
         if (operand instanceof Operand.Constant(int value)) {
             assembler.loadConstant(register, value);
         } else {
@@ -80,12 +83,12 @@ public final class RegisterCodeGenerator implements CodeGenerator {
     /** Picks the register for a new result. It may reuse an operand's register if this was its last use. */
     private int define(Operand target, int at) {
         forgetUnneeded(at + 1);
-        int register = freeRegister(at + 1, NONE);
+        int register = freeRegister(at + 1);
         registers[register] = target;
         return register;
     }
 
-    private int freeRegister(int from, int pinned) {
+    private int freeRegister(int from) {
         int furthest = NONE;
         int furthestUse = NONE;
         for (int r = 0; r < registers.length; r++) {
@@ -93,7 +96,7 @@ public final class RegisterCodeGenerator implements CodeGenerator {
                 return r;
             }
             int use = nextUse(registers[r], from);
-            if (r != pinned && use > furthestUse) {
+            if (use > furthestUse) {
                 furthest = r;
                 furthestUse = use;
             }
