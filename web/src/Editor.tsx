@@ -11,7 +11,7 @@ interface Props {
 
 /** A plain textarea, with the coloured text drawn underneath it. */
 export function Editor({ source, diagnostics, onChange, onRun }: Props) {
-  const backdrop = useRef<HTMLDivElement>(null);
+  const text = useRef<HTMLDivElement>(null);
   const lines = source.split('\n');
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -26,13 +26,15 @@ export function Editor({ source, diagnostics, onChange, onRun }: Props) {
 
   return (
     <div className="editor">
-      <div className="editor-backdrop" ref={backdrop} aria-hidden="true">
-        {lines.map((line, i) => (
-          <div className="editor-line" key={i}>
-            <span className="gutter">{i + 1}</span>
-            <MarkedLine text={line} problems={diagnostics.filter((d) => d.line === i + 1)} />
-          </div>
-        ))}
+      <div className="editor-backdrop" aria-hidden="true">
+        <div ref={text}>
+          {lines.map((line, i) => (
+            <div className="editor-line" key={i}>
+              <span className="gutter">{i + 1}</span>
+              <MarkedLine text={line} problems={diagnostics.filter((d) => d.line === i + 1)} />
+            </div>
+          ))}
+        </div>
       </div>
       <textarea
         aria-label="Program"
@@ -44,8 +46,9 @@ export function Editor({ source, diagnostics, onChange, onRun }: Props) {
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={onKeyDown}
         onScroll={(event) => {
-          backdrop.current!.scrollTop = event.currentTarget.scrollTop;
-          backdrop.current!.scrollLeft = event.currentTarget.scrollLeft;
+          // Moving the text works at every position. Scrolling it would stop short, as it has no scrollbars.
+          const { scrollLeft, scrollTop } = event.currentTarget;
+          text.current!.style.transform = `translate(${-scrollLeft}px, ${-scrollTop}px)`;
         }}
       />
     </div>
@@ -56,12 +59,12 @@ export function Editor({ source, diagnostics, onChange, onRun }: Props) {
 export function MarkedLine({ text, problems }: { text: string; problems: Diagnostic[] }) {
   const parts = [];
   let end = 0;
-  for (const problem of [...problems].sort((a, b) => a.column - b.column)) {
+  for (const [i, problem] of [...problems].sort((a, b) => a.column - b.column).entries()) {
     const start = Math.max(end, problem.column - 1);
     const stop = Math.max(start, problem.column - 1 + problem.length);
-    parts.push(<Code key={`before-${start}`} syntax="source" text={text.slice(end, start)} />);
+    parts.push(<Code key={`before-${i}`} syntax="source" text={text.slice(end, start)} />);
     parts.push(
-      <span key={`mark-${start}`} className={problem.severity === 'ERROR' ? 'mark-error' : 'mark-warning'}>
+      <span key={`mark-${i}`} className={problem.severity === 'ERROR' ? 'mark-error' : 'mark-warning'}>
         {/* A problem at the end of the line has no text of its own, so give it a space to underline. */}
         <Code syntax="source" text={text.slice(start, stop) || ' '} />
       </span>,
