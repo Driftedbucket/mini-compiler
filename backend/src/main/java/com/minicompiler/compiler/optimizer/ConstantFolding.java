@@ -7,7 +7,10 @@ import com.minicompiler.compiler.ir.Instruction.Copy;
 import com.minicompiler.compiler.ir.Operand;
 import com.minicompiler.compiler.ir.Operand.Constant;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Does arithmetic on known numbers now, and simplifies cases such as x + 0 and x * 1. */
 final class ConstantFolding implements Pass {
@@ -24,7 +27,17 @@ final class ConstantFolding implements Pass {
 
     @Override
     public List<Instruction> run(List<Instruction> code) {
-        return code.stream().map(ConstantFolding::fold).toList();
+        // Remembering constants found so far lets a long chain fold in one pass instead of one pass per link.
+        Map<Operand, Operand> constants = new HashMap<>();
+        List<Instruction> result = new ArrayList<>();
+        for (Instruction instruction : code) {
+            Instruction folded = fold(instruction.mapOperands(operand -> constants.getOrDefault(operand, operand)));
+            if (folded instanceof Copy copy && copy.source() instanceof Constant) {
+                constants.put(copy.target(), copy.source());
+            }
+            result.add(folded);
+        }
+        return result;
     }
 
     private static Instruction fold(Instruction instruction) {

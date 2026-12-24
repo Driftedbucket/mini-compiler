@@ -56,6 +56,16 @@ class OptimizerTest {
     }
 
     @Test
+    void longChainsDoNotNeedAPassPerLink() {
+        String constants = "A = 1" + "\nA = A + 1".repeat(300) + "\nWRITE A";
+        assertThat(new Optimizer().optimize(ir(constants)).steps()).hasSizeLessThan(5);
+
+        String sum = "A" + " + A".repeat(190);
+        String repeated = "INPUT A\nB = " + sum + "\nC = " + sum + "\nWRITE B, C";
+        assertThat(new Optimizer().optimize(ir(repeated)).steps()).hasSizeLessThan(5);
+    }
+
+    @Test
     void removesResultsNobodyReads() {
         assertThat(optimized("INPUT A\nB = A * 2\nWRITE A")).containsExactly("A.1 = input", "output A.1");
     }

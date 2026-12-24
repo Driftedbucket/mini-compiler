@@ -11,6 +11,9 @@ public final class Optimizer {
     private static final List<Pass> PASSES =
             List.of(new ConstantFolding(), new CopyPropagation(), new CommonSubexpressions(), new DeadCode());
 
+    /** Keeps the recording small whatever the program. Later passes still run, but share one last step. */
+    static final int MAX_STEPS = 40;
+
     /** The code after one pass that changed something. */
     public record Step(String title, String explanation, List<Instruction> code) { }
 
@@ -25,7 +28,12 @@ public final class Optimizer {
             for (Pass pass : PASSES) {
                 List<Instruction> next = pass.run(current);
                 if (!next.equals(current)) {
-                    steps.add(new Step(pass.title(), pass.explanation(), next));
+                    if (steps.size() < MAX_STEPS) {
+                        steps.add(new Step(pass.title(), pass.explanation(), next));
+                    } else {
+                        steps.set(MAX_STEPS - 1, new Step("Remaining passes",
+                                "Repeats the same passes until nothing changes.", next));
+                    }
                     current = next;
                     changed = true;
                 }

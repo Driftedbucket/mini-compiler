@@ -60,6 +60,7 @@ class CompilerControllerTest {
     @Test
     void rejectsBadRequests() throws Exception {
         send("/api/run", "{\"source\":\"nonsense\",\"inputs\":[]}").andExpect(status().isUnprocessableContent());
+        send("/api/run", "{\"source\":\"" + PROGRAM + "\",\"inputs\":[2.9, 1]}").andExpect(status().isBadRequest());
         send("/api/compile", "{\"source\":\"\"}").andExpect(status().isBadRequest());
         send("/api/compile", "{\"source\":\"" + "A".repeat(5_001) + "\"}").andExpect(status().isContentTooLarge());
     }

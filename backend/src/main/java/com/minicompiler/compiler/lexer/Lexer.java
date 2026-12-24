@@ -39,7 +39,7 @@ public final class Lexer {
                 position++;
                 line++;
                 lineStart = position;
-            } else if (Character.isWhitespace(c)) {
+            } else if (Character.isWhitespace(c) || Character.isSpaceChar(c)) {
                 position++;
             } else if (isLetter(c)) {
                 word();
@@ -91,11 +91,14 @@ public final class Lexer {
         if (type == null) {
             String hint = c == ';' ? "Statements end at the end of the line, so remove it."
                     : "Expressions can use + - * / and brackets.";
-            error(position, position + 1, "'" + c + "' is not part of the language", hint);
+            // An emoji takes two chars, so read the whole code point.
+            int end = source.offsetByCodePoints(position, 1);
+            error(position, end, "'" + source.substring(position, end) + "' is not part of the language", hint);
+            position = end;
         } else {
             add(type, position, position + 1);
+            position++;
         }
-        position++;
     }
 
     private void add(TokenType type, int start, int end) {

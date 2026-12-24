@@ -50,6 +50,11 @@ public final class Parser {
         if (peek().is(TokenType.BEGIN)) {
             advance();
             endLine();
+        } else if (peek().is(TokenType.NAME)
+                && Spelling.closest(peek().text().toUpperCase(), List.of("BEGIN")).isPresent()
+                && !tokens.get(position + 1).is(TokenType.EQUALS)) {
+            report(peek(), "The program must start with BEGIN", "Did you mean BEGIN?");
+            skipLine();
         } else {
             report(peek(), "The program must start with BEGIN", "Add BEGIN on the first line.");
         }

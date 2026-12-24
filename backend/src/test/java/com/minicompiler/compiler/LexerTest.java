@@ -44,6 +44,12 @@ class LexerTest {
     }
 
     @Test
+    void reportsAnEmojiOnceAndIgnoresPastedSpaces() {
+        assertThat(lex("a\u00a0= \ud83d\ude00 1")).extracting(Token::text).containsExactly("a", "=", "1", "");
+        assertThat(diagnostics).singleElement().matches(d -> d.message().contains("\ud83d\ude00") && d.length() == 2);
+    }
+
+    @Test
     void rejectsNumbersThatDoNotFit() {
         lex("2147483648");
         assertThat(diagnostics).singleElement().extracting(Diagnostic::message).asString().contains("too large");

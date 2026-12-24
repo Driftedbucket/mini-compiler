@@ -36,11 +36,15 @@ final class CommonSubexpressions implements Pass {
     @Override
     public List<Instruction> run(List<Instruction> code) {
         Map<Key, Operand> computed = new HashMap<>();
+        // Later instructions use the earlier result straight away, so repeated chains match in one pass.
+        Map<Operand, Operand> replaced = new HashMap<>();
         List<Instruction> result = new ArrayList<>();
-        for (Instruction instruction : code) {
+        for (Instruction original : code) {
+            Instruction instruction = original.mapOperands(operand -> replaced.getOrDefault(operand, operand));
             if (instruction instanceof Binary binary) {
                 Operand earlier = computed.putIfAbsent(Key.of(binary), binary.target());
                 if (earlier != null) {
+                    replaced.put(binary.target(), earlier);
                     result.add(new Copy(binary.id(), binary.line(), binary.target(), earlier));
                     continue;
                 }
