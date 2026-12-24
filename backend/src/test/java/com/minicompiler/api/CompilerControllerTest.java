@@ -34,7 +34,9 @@ class CompilerControllerTest {
                 .andExpect(jsonPath("$.statements[2].tree.children[0].label").value("+"))
                 .andExpect(jsonPath("$.passes[0].title").value("Common subexpressions"))
                 .andExpect(jsonPath("$.optimized.instructions[0].text").value("IN R0"))
-                .andExpect(jsonPath("$.optimized.instructions[0].bits[0].bits").value("00001001"));
+                .andExpect(jsonPath("$.optimized.instructions[0].bits[0].bits").value("00001001"))
+                .andExpect(jsonPath("$.optimized.instructions[0].bits[3].kind").value("unused"))
+                .andExpect(jsonPath("$.baseline.instructions[1].bits[3].kind").value("value"));
     }
 
     @Test

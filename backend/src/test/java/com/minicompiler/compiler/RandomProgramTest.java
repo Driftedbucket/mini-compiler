@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Generates programs and checks that three independent routes agree: walking the syntax tree directly,
  * running the baseline machine code, and running the optimized machine code.
+ * Variables are named t0, t1 and so on, to check they never mix with the compiler's own temporaries.
  */
 class RandomProgramTest {
 
@@ -55,9 +56,9 @@ class RandomProgramTest {
     }
 
     private static String program(Random random) {
-        StringBuilder names = new StringBuilder("V0");
+        StringBuilder names = new StringBuilder("t0");
         for (int i = 1; i < VARIABLES; i++) {
-            names.append(", V").append(i);
+            names.append(", t").append(i);
         }
         StringBuilder source = new StringBuilder("BEGIN\nINTEGER " + names + "\nINPUT " + names + "\n");
         int statements = 1 + random.nextInt(15);
@@ -65,7 +66,7 @@ class RandomProgramTest {
             if (random.nextInt(4) == 0) {
                 source.append("WRITE ").append(expression(random, 2)).append('\n');
             } else {
-                source.append("V").append(random.nextInt(VARIABLES)).append(" = ")
+                source.append("t").append(random.nextInt(VARIABLES)).append(" = ")
                         .append(expression(random, 3)).append('\n');
             }
         }
@@ -77,7 +78,7 @@ class RandomProgramTest {
             return switch (random.nextInt(8)) {
                 case 0, 1 -> String.valueOf(random.nextInt(4));
                 case 2 -> String.valueOf(random.nextInt(Integer.MAX_VALUE));
-                default -> "V" + random.nextInt(VARIABLES);
+                default -> "t" + random.nextInt(VARIABLES);
             };
         }
         if (random.nextInt(8) == 0) {
@@ -85,7 +86,7 @@ class RandomProgramTest {
         }
         String left = expression(random, depth - 1);
         return switch (random.nextInt(10)) {
-            case 0 -> "(" + left + " / V" + random.nextInt(VARIABLES) + ")";
+            case 0 -> "(" + left + " / t" + random.nextInt(VARIABLES) + ")";
             case 1 -> "(" + left + " / " + (1 + random.nextInt(9)) + ")";
             case 2, 3, 4 -> "(" + left + " + " + expression(random, depth - 1) + ")";
             case 5, 6 -> "(" + left + " - " + expression(random, depth - 1) + ")";

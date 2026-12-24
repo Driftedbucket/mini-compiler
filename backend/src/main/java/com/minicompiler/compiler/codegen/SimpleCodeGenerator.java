@@ -52,7 +52,8 @@ public final class SimpleCodeGenerator implements CodeGenerator {
         }
     }
 
+    /** The dot keeps temporary t1 apart from a variable the user called t1. */
     private static String cell(Operand operand) {
-        return operand instanceof Operand.Variable variable ? variable.name() : operand.toString();
+        return operand instanceof Operand.Variable variable ? variable.name() : "." + operand;
     }
 }
