@@ -10,6 +10,7 @@ import com.minicompiler.compiler.lexer.Token;
 import com.minicompiler.compiler.lexer.TokenType;
 import com.minicompiler.compiler.machine.MachineInstruction;
 import com.minicompiler.compiler.machine.MachineProgram;
+import com.minicompiler.compiler.machine.Opcode;
 import com.minicompiler.compiler.semantic.Symbol;
 
 import java.util.ArrayList;
@@ -118,16 +119,18 @@ public record CompileResponse(boolean succeeded, List<Diagnostic> diagnostics, L
 
     private static List<BitField> bits(MachineInstruction instruction) {
         String word = String.format("%32s", Integer.toBinaryString(instruction.encode())).replace(' ', '0');
+        Opcode opcode = instruction.opcode();
         List<BitField> fields = new ArrayList<>();
         fields.add(new BitField("opcode", word.substring(0, 8)));
-        fields.add(new BitField("register", word.substring(8, 12)));
+        fields.add(new BitField(opcode == Opcode.HALT ? "unused" : "register", word.substring(8, 12)));
         if (instruction.usesRegisterLayout()) {
             fields.add(new BitField("register", word.substring(12, 16)));
-            fields.add(new BitField("register", word.substring(16, 20)));
+            fields.add(new BitField(opcode == Opcode.MOVE ? "unused" : "register", word.substring(16, 20)));
             fields.add(new BitField("unused", word.substring(20)));
         } else {
+            boolean usesValue = opcode == Opcode.LOAD || opcode == Opcode.STORE || opcode == Opcode.LOADI;
             fields.add(new BitField("unused", word.substring(12, 16)));
-            fields.add(new BitField("value", word.substring(16)));
+            fields.add(new BitField(usesValue ? "value" : "unused", word.substring(16)));
         }
         return fields;
     }
