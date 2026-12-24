@@ -80,6 +80,12 @@ class ParserTest {
     }
 
     @Test
+    void reportsAMisspelledBeginOnce() {
+        parse("BEGN\nWRITE 1\nEND");
+        assertThat(diagnostics).singleElement().extracting(Diagnostic::hint).isEqualTo("Did you mean BEGIN?");
+    }
+
+    @Test
     void refusesVeryDeepNestingInsteadOfOverflowingTheStack() {
         parse("BEGIN\nM = " + "(".repeat(5000) + "\nEND");
         assertThat(diagnostics).singleElement().extracting(Diagnostic::message).isEqualTo("This statement is too long");
