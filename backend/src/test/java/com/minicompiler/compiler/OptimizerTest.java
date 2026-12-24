@@ -66,6 +66,12 @@ class OptimizerTest {
     }
 
     @Test
+    void keepsTheRecordingShortWhenManyRoundsAreNeeded() {
+        String source = "INPUT X\nY = X" + "\nY = X - Y + X".repeat(100) + "\nWRITE Y";
+        assertThat(new Optimizer().optimize(ir(source)).steps()).hasSizeLessThanOrEqualTo(12);
+    }
+
+    @Test
     void removesResultsNobodyReads() {
         assertThat(optimized("INPUT A\nB = A * 2\nWRITE A")).containsExactly("A.1 = input", "output A.1");
     }
