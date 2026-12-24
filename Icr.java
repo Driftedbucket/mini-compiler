@@ -79,13 +79,13 @@ public class Icr {
 
             String leftExpr = expression.substring(0, splitAt).trim();
             char operator = expression.charAt(splitAt);
-            String rightExpr = expression.substring(0, splitAt).trim();
+            String rightExpr = expression.substring(splitAt+1).trim();
             
             String leftResult = leftExpr.isEmpty()?leftExpr:parseTerm(leftExpr, icrlines);
             String rightResult = rightExpr.trim();
             
             String temp = newTempVariable();
-            icrlines.add(temp+"="+leftResult+" "+operator+""+rightResult);
+            icrlines.add(temp+" = "+leftResult+" "+operator+" "+rightResult);
             return temp;
     }
 }
