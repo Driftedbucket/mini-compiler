@@ -131,7 +131,7 @@ public class main {
         }
 
         //print everything at once
-        Sytem.out.print(allOutput.toString())
+        System.out.print(allOutput.toString());
 
     }
 }
