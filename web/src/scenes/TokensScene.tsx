@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useTile } from '../colors';
 import type { Token } from '../lib/types';
+import { useFollow } from '../useFollow';
 
 const MEANING = {
   keyword: 'a word the language reserves',
@@ -12,6 +13,7 @@ const MEANING = {
 
 export function TokensScene({ source, tokens, step }: { source: string; tokens: Token[]; step: number }) {
   const current = tokens[step - 1];
+  const lines = useFollow<HTMLDivElement>(step);
   let index = 0;
   return (
     <>
@@ -24,7 +26,7 @@ export function TokensScene({ source, tokens, step }: { source: string; tokens: 
           'The lexer reads one character at a time and groups them into tokens.'
         )}
       </p>
-      <div className="token-lines">
+      <div className="token-lines" ref={lines}>
         {source.split('\n').map((text, row) => {
           const parts = [];
           let end = 0;
