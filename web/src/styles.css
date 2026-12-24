@@ -180,7 +180,7 @@ button[data-broken='true'] .stop { border-color: var(--alarm); }
 .versions span { margin-left: 6px; font-weight: 400; }
 
 .cpu { --casual: 0; position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
-.hardware { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 4px; overflow: auto; }
+.hardware { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 4px; overflow: hidden auto; }
 .hardware h3 { margin-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--soft-ink); }
 .registers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .memory { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
@@ -220,7 +220,16 @@ button[data-broken='true'] .stop { border-color: var(--alarm); }
 .transport input { flex: 1; min-width: 80px; accent-color: var(--ink); }
 .position { min-width: 60px; text-align: right; font-variant-numeric: tabular-nums; }
 
+@media (max-width: 1320px) {
+  .registers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 1180px) {
+  /* The page scrolls here, so long lists need their own limit to keep the current row on screen. */
+  .token-lines, .listing { max-height: 50dvh; }
+  .transport { position: sticky; bottom: 0; z-index: 6; padding: 10px 0; background: var(--mist); }
+  .side-by-side .listing { max-height: 28dvh; }
+  .registers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   main { grid-template-columns: minmax(0, 1fr); height: auto; padding: 20px 16px; }
   .desk { overflow: visible; }
   .editor { flex-basis: 250px; }

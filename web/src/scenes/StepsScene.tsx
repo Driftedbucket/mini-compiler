@@ -5,6 +5,7 @@ import { useFollow } from '../useFollow';
 
 export function StepsScene({ source, ir, step }: { source: string; ir: IrLine[]; step: number }) {
   const current = ir[step - 1];
+  const sourceList = useFollow(step);
   const list = useFollow(step);
   return (
     <>
@@ -12,7 +13,7 @@ export function StepsScene({ source, ir, step }: { source: string; ir: IrLine[];
         Each line is broken into steps that do one thing. A.1 is the first value of A, and t1 is a temporary result.
       </p>
       <div className="side-by-side">
-        <ol className="listing">
+        <ol className="listing" ref={sourceList}>
           {source.split('\n').map((text, i) => (
             <li key={i} data-current={current?.line === i + 1}>
               <Code syntax="source" text={text || ' '} />
