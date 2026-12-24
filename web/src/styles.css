@@ -102,8 +102,8 @@ kbd { margin-left: 8px; font: inherit; font-size: 13px; font-weight: 500; opacit
 
 .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 
-.track { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); }
-.track button { position: relative; padding: 0 4px; font-size: 15px; font-weight: 500; background: none; border: 0; border-radius: 8px; color: var(--soft-ink); }
+.track { position: relative; display: grid; align-items: start; grid-template-columns: repeat(7, 1fr); }
+.track button { position: relative; padding: 0 4px; font-size: 15px; font-weight: 500; white-space: nowrap; background: none; border: 0; border-radius: 8px; color: var(--soft-ink); }
 .track button[aria-current] { font-weight: 800; color: var(--ink); }
 .track button:disabled { color: #63708f; }
 .stop { position: relative; display: block; width: 22px; height: 22px; margin: 5px auto 6px; border: 4px solid var(--ink); border-radius: 50%; background: var(--mist); z-index: 1; }
@@ -120,7 +120,7 @@ button[data-broken='true'] .stop { border-color: var(--alarm); }
 .caption { min-height: 28px; margin-bottom: 16px; font-size: 18px; max-width: 70ch; }
 
 /* A block for one token, reused in every early stage. */
-.tile { display: inline-block; margin: 0 2px; padding: 1px 9px; border-radius: 8px; font-weight: 700; color: #fff; background: var(--ink); }
+.tile { display: inline-block; margin: 0 2px; padding: 1px 9px; border-radius: 8px; font-weight: 700; line-height: 1.5; color: #fff; background: var(--ink); }
 .tile-name { background: var(--hue, var(--soft-ink)); }
 .tile-number { color: var(--ink); background: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
 .tile-operator { color: var(--ink); background: var(--amber); }
@@ -180,7 +180,7 @@ button[data-broken='true'] .stop { border-color: var(--alarm); }
 .versions span { margin-left: 6px; font-weight: 400; }
 
 .cpu { --casual: 0; position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
-.hardware { display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow: auto; }
+.hardware { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 4px; overflow: auto; }
 .hardware h3 { margin-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--soft-ink); }
 .registers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .memory { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
@@ -223,7 +223,7 @@ button[data-broken='true'] .stop { border-color: var(--alarm); }
   main { grid-template-columns: minmax(0, 1fr); height: auto; padding: 20px 16px; }
   .desk { overflow: visible; }
   .editor { flex-basis: 250px; }
-  .track { overflow-x: auto; grid-template-columns: repeat(7, minmax(82px, 1fr)); padding: 6px 0; }
+  .track { overflow-x: auto; grid-template-columns: repeat(7, minmax(108px, 1fr)); padding: 6px 0; }
   .scene { min-height: 560px; padding: 18px 16px; }
   .transport { flex-wrap: wrap; }
   .cpu, .side-by-side { grid-template-columns: minmax(0, 1fr); }

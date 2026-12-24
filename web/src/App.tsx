@@ -1,5 +1,5 @@
 import { MotionConfig, useReducedMotion } from 'motion/react';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ColorContext, colorsFor } from './colors';
 import { Editor } from './Editor';
 import { ErrorCard } from './ErrorCard';
@@ -37,6 +37,7 @@ export function App() {
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const reducedMotion = useReducedMotion();
+  const stage = useRef<HTMLDivElement>(null);
 
   const lengths = useMemo(
     () => (recording ? sceneLengths(recording.result, recording.run?.[optimized ? 'optimized' : 'baseline'] ?? null) : [0]),
@@ -82,6 +83,8 @@ export function App() {
       setRecording({ source: program, result, run, inputs: values });
       setOptimized(true);
       player.start(!reducedMotion);
+      // On a phone the stage is below the editor. On a wide screen it is already in view and nothing moves.
+      stage.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
     } catch (error) {
       setProblem((error as Error).message);
     } finally {
@@ -183,7 +186,7 @@ export function App() {
         </ColorContext>
 
         <ColorContext value={stageColors}>
-          <div className="stage">
+          <div className="stage" ref={stage}>
             <Track
               position={player.position}
               available={recording ? lengths.length : 0}
