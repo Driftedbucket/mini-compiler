@@ -19,6 +19,8 @@ public final class Lexer {
             "LET", TokenType.LET,
             "WRITE", TokenType.WRITE);
 
+    private static final int MAX_NAME_LENGTH = 32;
+
     private final String source;
     private final List<Diagnostic> diagnostics;
     private final List<Token> tokens = new ArrayList<>();
@@ -59,6 +61,9 @@ public final class Lexer {
             position++;
         }
         TokenType type = KEYWORDS.getOrDefault(source.substring(start, position), TokenType.NAME);
+        if (position - start > MAX_NAME_LENGTH) {
+            error(start, position, "This name is too long", "Use at most " + MAX_NAME_LENGTH + " characters.");
+        }
         add(type, start, position);
     }
 
