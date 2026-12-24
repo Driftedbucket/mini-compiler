@@ -1,4 +1,4 @@
-import type { AsmLine, MachineCode, VmStep } from './types';
+import type { AsmLine, IrLine, MachineCode, VmStep } from './types';
 
 export const REGISTER_COUNT = 8;
 
@@ -68,4 +68,18 @@ export function flightsFor(instruction: AsmLine, step: VmStep, before: MachineSt
     default:
       return [];
   }
+}
+
+/** Which value each register holds, such as "A.1". Null while it has never been written. */
+export function registerNames(code: MachineCode, ir: IrLine[], steps: VmStep[], count: number): (string | null)[] {
+  const targets = new Map(ir.map((line) => [line.id, line.text.split(' = ')[0]!]));
+  const names = Array<string | null>(REGISTER_COUNT).fill(null);
+  for (const step of steps.slice(0, count)) {
+    const instruction = code.instructions[step.pc];
+    if (!instruction || step.register === null) continue;
+    if (instruction.opcode === 'LOAD') names[step.register] = code.memory[step.address!]!.name;
+    else if (instruction.opcode === 'LOADI') names[step.register] = 'number';
+    else names[step.register] = targets.get(instruction.irId) ?? null;
+  }
+  return names;
 }
