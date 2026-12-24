@@ -3,7 +3,7 @@ public class Lexer{
     String[] keywords = {"BEGIN", "END", "INTEGER", "INPUT", "LET", "WRITE"};
 
     public String analyse(String inputline){
-        String[] words = inputline.trim().split("\\s+|,|=");
+        String[] words = inputline.trim().split("[\\s,=+\\-*/]+");
         
         for(String word:words){
             if(word.isEmpty()) continue;
