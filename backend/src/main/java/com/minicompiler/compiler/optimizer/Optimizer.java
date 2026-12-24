@@ -12,7 +12,7 @@ public final class Optimizer {
             List.of(new ConstantFolding(), new CopyPropagation(), new CommonSubexpressions(), new DeadCode());
 
     /** Keeps the recording small whatever the program. Later passes still run, but share one last step. */
-    static final int MAX_STEPS = 40;
+    static final int MAX_STEPS = 12;
 
     /** The code after one pass that changed something. */
     public record Step(String title, String explanation, List<Instruction> code) { }

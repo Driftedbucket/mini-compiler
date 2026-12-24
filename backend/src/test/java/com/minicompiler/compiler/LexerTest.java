@@ -50,6 +50,14 @@ class LexerTest {
     }
 
     @Test
+    void limitsTheLengthOfNames() {
+        lex("a".repeat(32));
+        assertThat(diagnostics).isEmpty();
+        lex("a".repeat(33));
+        assertThat(diagnostics).singleElement().extracting(Diagnostic::message).isEqualTo("This name is too long");
+    }
+
+    @Test
     void rejectsNumbersThatDoNotFit() {
         lex("2147483648");
         assertThat(diagnostics).singleElement().extracting(Diagnostic::message).asString().contains("too large");

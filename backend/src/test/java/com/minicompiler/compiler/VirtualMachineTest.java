@@ -8,9 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import java.time.Duration;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 
 class VirtualMachineTest {
 
@@ -57,6 +59,14 @@ class VirtualMachineTest {
         Compilation c = new Compiler().compile("BEGIN\nINTEGER A, B\nINPUT A\nB = 1 / A\nWRITE A\nEND");
         assertThat(run(c.baselineCode(), 0).error()).isEqualTo("Division by zero");
         assertThat(run(c.optimizedCode(), 0).error()).isEqualTo("Division by zero");
+    }
+
+    @Test
+    void compilesLongProgramsQuickly() {
+        String names = "A, B, C, D, E, F, G, Z";
+        String source = "BEGIN\nINTEGER " + names + "\nINPUT " + names
+                + ("\nZ = " + "-".repeat(200) + "Z").repeat(23) + "\nWRITE " + names + "\nEND";
+        assertTimeout(Duration.ofSeconds(2), () -> new Compiler().compile(source));
     }
 
     @Test
