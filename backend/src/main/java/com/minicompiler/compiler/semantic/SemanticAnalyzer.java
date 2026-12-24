@@ -84,10 +84,10 @@ public final class SemanticAnalyzer {
             return;
         }
         entry.reads++;
-        if (entry.assignedLine == 0) {
+        if (entry.assignedLine == 0 && !entry.reported) {
+            entry.reported = true;
             add(Severity.ERROR, name, "'" + name.text() + "' has no value yet",
                     "Read it with INPUT or assign it before this line.");
-            entry.assignedLine = name.line(); // Report each variable once.
         }
     }
 
@@ -111,6 +111,7 @@ public final class SemanticAnalyzer {
         private final Token declaration;
         private int assignedLine;
         private int reads;
+        private boolean reported;
 
         private Entry(Token declaration) {
             this.declaration = declaration;

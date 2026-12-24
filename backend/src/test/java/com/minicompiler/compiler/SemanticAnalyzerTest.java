@@ -45,6 +45,12 @@ class SemanticAnalyzerTest {
     }
 
     @Test
+    void readingTooEarlyDoesNotCountAsAssigning() {
+        assertThat(analyze("INTEGER A\nWRITE A\nWRITE A\nA = 5")).containsExactly(new Symbol("A", 2, 5, 2));
+        assertThat(messages()).containsExactly("'A' has no value yet");
+    }
+
+    @Test
     void catchesDuplicatesAndLiteralDivisionByZero() {
         analyze("INTEGER A, A\nINPUT A\nWRITE A / 0");
         assertThat(messages()).containsExactly("'A' is already declared", "Cannot divide by zero");
