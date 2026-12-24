@@ -40,10 +40,10 @@ export function RunScene({ code, ir, run, otherRun, optimized, onSwitch, inputs,
     <>
       <div className="versions" role="group" aria-label="Version to run">
         <button aria-pressed={!optimized} onClick={() => onSwitch(false)}>
-          Not optimized <span>{(optimized ? otherRun : run).cycles} cycles</span>
+          Not optimized <span>{cycleText((optimized ? otherRun : run).cycles)}</span>
         </button>
         <button aria-pressed={optimized} onClick={() => onSwitch(true)}>
-          Optimized <span>{(optimized ? run : otherRun).cycles} cycles</span>
+          Optimized <span>{cycleText((optimized ? run : otherRun).cycles)}</span>
         </button>
       </div>
 
@@ -93,7 +93,7 @@ export function RunScene({ code, ir, run, otherRun, optimized, onSwitch, inputs,
               {(instruction && SYMBOLS[instruction.opcode]) ?? ''}
             </motion.div>
             <p>{instruction ? describe(instruction.opcode) : 'The program is loaded. Nothing has run yet.'}</p>
-            <p className="cycles"><strong>{cycles}</strong> cycles</p>
+            <p className="cycles"><strong>{cycles}</strong> {cycles === 1 ? 'cycle' : 'cycles'}</p>
           </div>
 
           <section>
@@ -155,12 +155,15 @@ function describe(opcode: string): string {
   }
 }
 
+const cycleText = (cycles: number) => `${cycles} ${cycles === 1 ? 'cycle' : 'cycles'}`;
+
 /** Shows a new value only once the flying copy has landed. */
 function Value({ value, changed, delay }: { value: number | null; changed: number; delay: number }) {
   return (
     <motion.span
       key={changed}
       className="cell-value"
+      data-long={String(value ?? '').length > 7}
       initial={changed ? { opacity: 0, scale: 1.5 } : false}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: changed ? delay : 0, duration: 0.15 }}
@@ -178,7 +181,9 @@ function Verdict({ run, otherRun, optimized }: { run: Run; otherRun: Run; optimi
   const saved = Math.round((1 - fast / slow) * 100);
   return (
     <motion.p className="verdict" role="status" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
-      {optimized
+      {fast === slow
+        ? `Finished in ${cycleText(fast)}. There was nothing to optimize.`
+        : optimized
         ? `Finished in ${fast} cycles instead of ${slow}. Optimizing saved ${saved}%.`
         : `Finished in ${slow} cycles. The optimized version needs ${fast}.`}
     </motion.p>
