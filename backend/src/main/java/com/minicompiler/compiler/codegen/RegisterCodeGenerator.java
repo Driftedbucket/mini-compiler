@@ -7,9 +7,12 @@ import com.minicompiler.compiler.machine.MachineProgram;
 import com.minicompiler.compiler.machine.Opcode;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Keeps values in registers. Memory is only for numbers too big for an instruction, and for when all
@@ -24,15 +27,21 @@ public final class RegisterCodeGenerator implements CodeGenerator {
 
     private final Operand[] registers = new Operand[MachineInstruction.REGISTERS];
     private final Set<Operand> inMemory = new HashSet<>();
+    /** Every position where each value is read. */
+    private final Map<Operand, TreeSet<Integer>> uses = new HashMap<>();
     private Assembler assembler;
-    private List<Instruction> code;
 
     @Override
-    public MachineProgram generate(List<Instruction> instructions) {
-        code = instructions;
+    public MachineProgram generate(List<Instruction> code) {
         assembler = new Assembler();
         Arrays.fill(registers, null);
         inMemory.clear();
+        uses.clear();
+        for (int i = 0; i < code.size(); i++) {
+            for (Operand operand : code.get(i).operands()) {
+                uses.computeIfAbsent(operand, key -> new TreeSet<>()).add(i);
+            }
+        }
 
         for (int i = 0; i < code.size(); i++) {
             assembler.startInstruction(code.get(i));
@@ -119,11 +128,8 @@ public final class RegisterCodeGenerator implements CodeGenerator {
     }
 
     private int nextUse(Operand operand, int from) {
-        for (int i = from; i < code.size(); i++) {
-            if (code.get(i).operands().contains(operand)) {
-                return i;
-            }
-        }
-        return NEVER;
+        TreeSet<Integer> positions = uses.get(operand);
+        Integer next = positions == null ? null : positions.ceiling(from);
+        return next == null ? NEVER : next;
     }
 }
