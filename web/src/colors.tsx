@@ -25,6 +25,7 @@ const PATTERNS = {
   source: /[A-Za-z_]\w*/g,
   ir: /[A-Za-z_]\w*(?=\.\d)/g, // Variables have a version (A.1), which "input" and t1 do not.
   asm: /(?<=\[)[A-Za-z_]\w*/g, // Only memory cells are named after variables.
+  value: /^[A-Za-z_]\w*/g, // The name of one stored value: A, A.1, or .t1 for a temporary.
 };
 
 /** Text with its variable names in colour. */
@@ -33,6 +34,7 @@ export function Code({ text, syntax }: { text: string; syntax: keyof typeof PATT
   const parts = [];
   let end = 0;
   for (const match of text.matchAll(PATTERNS[syntax])) {
+    if (!colors.has(match[0])) continue;
     parts.push(text.slice(end, match.index));
     parts.push(
       <span key={match.index} className="name" style={style(colors.get(match[0]))}>

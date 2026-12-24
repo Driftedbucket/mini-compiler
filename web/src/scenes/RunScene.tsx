@@ -73,7 +73,7 @@ export function RunScene({ code, ir, run, otherRun, optimized, onSwitch, inputs,
               {state.registers.map((value, i) => (
                 <div key={i} className="cell" data-place={`r${i}`} data-lit={now?.register === i}>
                   <span className="cell-name">
-                    R{i} {names[i] && names[i] !== 'number' && <Code syntax="ir" text={names[i]} />}
+                    R{i} {names[i] && names[i] !== 'number' && <Code syntax="value" text={names[i]} />}
                   </span>
                   <Value value={value} changed={now?.register === i ? step : 0} delay={arrival} />
                 </div>
@@ -104,7 +104,7 @@ export function RunScene({ code, ir, run, otherRun, optimized, onSwitch, inputs,
               <div className="memory">
                 {code.memory.map((cell, i) => (
                   <div key={i} className="cell" data-place={`m${i}`} data-lit={now?.address === i}>
-                    <span className="cell-name"><Code syntax="asm" text={`[${cell.name}]`} /></span>
+                    <span className="cell-name"><Code syntax="value" text={cell.name} /></span>
                     <Value
                       value={state.memory[i]!}
                       changed={now?.address === i && instruction?.opcode === 'STORE' ? step : 0}
