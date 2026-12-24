@@ -25,4 +25,5 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
 export const compile = (source: string, signal?: AbortSignal) =>
   post<CompileResult>('/api/compile', { source }, signal);
 
-export const run = (source: string, inputs: number[]) => post<RunResult>('/api/run', { source, inputs });
+export const run = (source: string, inputs: number[], signal?: AbortSignal) =>
+  post<RunResult>('/api/run', { source, inputs }, signal);

@@ -35,7 +35,7 @@ export function App() {
   const [recording, setRecording] = useState<Recording | null>(null);
   const [optimized, setOptimized] = useState(true);
   const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const request = useRef<AbortController>(null);
   const reducedMotion = useReducedMotion();
   const stage = useRef<HTMLDivElement>(null);
 
@@ -68,27 +68,27 @@ export function App() {
   }, [source]);
 
   async function play(program: string) {
-    if (busy) return;
-    setBusy(true);
+    // The newest run wins, so pressing Enter again never plays the old program.
+    request.current?.abort();
+    const { signal } = (request.current = new AbortController());
     setProblem(null);
     try {
-      const result = await api.compile(program);
+      const result = await api.compile(program, signal);
       setLive(result);
-      const values = (result.inputs ?? []).map((_, i) => Number(inputs[i] ?? SAMPLE_INPUTS[i % SAMPLE_INPUTS.length]));
-      const bad = values.findIndex((value) => !Number.isInteger(value) || Math.abs(value) > 2147483647);
+      const typed = (result.inputs ?? []).map((_, i) => (inputs[i] ?? SAMPLE_INPUTS[i % SAMPLE_INPUTS.length]!).trim());
+      const values = typed.map(Number);
+      const bad = typed.findIndex((text, i) => !/^-?\d+$/.test(text) || Math.abs(values[i]!) > 2147483647);
       if (result.succeeded && bad >= 0) {
         throw new Error(`The input for ${result.inputs![bad]} must be a whole number up to 2147483647.`);
       }
-      const run = result.succeeded ? await api.run(program, values) : null;
+      const run = result.succeeded ? await api.run(program, values, signal) : null;
       setRecording({ source: program, result, run, inputs: values });
       setOptimized(true);
       player.start(!reducedMotion);
       // On a phone the stage is below the editor. On a wide screen it is already in view and nothing moves.
       stage.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
     } catch (error) {
-      setProblem((error as Error).message);
-    } finally {
-      setBusy(false);
+      if (!signal.aborted) setProblem((error as Error).message);
     }
   }
 
@@ -177,7 +177,7 @@ export function App() {
                   />
                 </label>
               ))}
-              <button className="run" disabled={busy || !source.trim()}>
+              <button className="run" disabled={!source.trim()}>
                 Run <kbd>Ctrl Enter</kbd>
               </button>
             </form>
@@ -277,15 +277,16 @@ function Scene({ recording, scene, step, optimized, flightTime, onSwitch }: {
   }
 }
 
+/** Back and Next use aria-disabled because a disabled button would lose keyboard focus. */
 function Transport({ player, length }: { player: ReturnType<typeof usePlayer>; length: number }) {
   const { scene, step } = player.position;
   return (
     <div className="transport">
-      <button onClick={player.back} disabled={!player.canGoBack}>Back</button>
+      <button onClick={player.back} aria-disabled={!player.canGoBack}>Back</button>
       <button className="play" onClick={player.togglePlay}>
         {player.playing ? 'Pause' : player.canGoForward ? 'Play' : 'Replay'}
       </button>
-      <button onClick={player.forward} disabled={!player.canGoForward}>Next</button>
+      <button onClick={player.forward} aria-disabled={!player.canGoForward}>Next</button>
       <input
         type="range"
         aria-label="Position in this stage"
